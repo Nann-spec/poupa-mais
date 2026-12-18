@@ -1,0 +1,6 @@
+{
+  "name": "PoupaMais",
+  "description": "Controle financeiro pessoal para evitar gastos fúteis, tomar melhores decisões e acompanhar o progresso mensal com gráficos detalhados.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

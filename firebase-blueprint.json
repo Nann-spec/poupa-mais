@@ -1,0 +1,283 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "User financial preferences, monthly income baseline, frivolous spending cap, and monthly savings target.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Authenticated Firebase UID matching the document ID."
+        },
+        "displayName": {
+          "type": "string",
+          "description": "User display name."
+        },
+        "monthlyIncomeGoal": {
+          "type": "number",
+          "description": "Expected monthly net income in BRL used for 50/30/20 and hourly-cost calculations."
+        },
+        "frivolousMonthlyLimit": {
+          "type": "number",
+          "description": "User-configured monthly spending ceiling for frivolous/impulse purchases."
+        },
+        "monthlySavingsTarget": {
+          "type": "number",
+          "description": "Target amount to save each month."
+        },
+        "workHoursPerMonth": {
+          "type": "integer",
+          "description": "Monthly work hours used to compute cost of an item in work hours."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Creation timestamp written with FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Last update timestamp written with FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "userId",
+        "displayName",
+        "monthlyIncomeGoal",
+        "frivolousMonthlyLimit",
+        "monthlySavingsTarget",
+        "workHoursPerMonth",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "FinancialTransaction": {
+      "title": "FinancialTransaction",
+      "description": "An income or expense record categorized by financial necessity (essential, desire, frivolous, or income).",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase UID."
+        },
+        "title": {
+          "type": "string",
+          "description": "Short description of the transaction."
+        },
+        "amount": {
+          "type": "number",
+          "description": "Positive monetary amount in BRL."
+        },
+        "type": {
+          "type": "string",
+          "enum": ["INCOME", "EXPENSE"],
+          "description": "Whether the transaction is an income or expense."
+        },
+        "category": {
+          "type": "string",
+          "enum": [
+            "HOUSING",
+            "FOOD",
+            "TRANSPORT",
+            "HEALTH",
+            "EDUCATION",
+            "LEISURE",
+            "SHOPPING",
+            "SUBSCRIPTIONS",
+            "DELIVERY",
+            "INVESTMENTS",
+            "SALARY",
+            "FREELANCE",
+            "OTHER"
+          ],
+          "description": "Spending or income category."
+        },
+        "necessity": {
+          "type": "string",
+          "enum": ["ESSENTIAL", "DESIRE", "FRIVOLOUS", "INCOME"],
+          "description": "Mindful spending classification."
+        },
+        "yearMonth": {
+          "type": "string",
+          "description": "Year and month key in YYYY-MM format for monthly reporting."
+        },
+        "dayOfMonth": {
+          "type": "integer",
+          "description": "Day of the month (1..31)."
+        },
+        "note": {
+          "type": "string",
+          "description": "Optional note about the transaction."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Creation timestamp written with FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Last update timestamp written with FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "userId",
+        "title",
+        "amount",
+        "type",
+        "category",
+        "necessity",
+        "yearMonth",
+        "dayOfMonth",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "WishlistItem": {
+      "title": "WishlistItem",
+      "description": "An impulse purchase evaluated through the 48h cooling-off decision guard or logged as resisted savings.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase UID."
+        },
+        "title": {
+          "type": "string",
+          "description": "Item name."
+        },
+        "price": {
+          "type": "number",
+          "description": "Estimated item price in BRL."
+        },
+        "category": {
+          "type": "string",
+          "enum": [
+            "HOUSING",
+            "FOOD",
+            "TRANSPORT",
+            "HEALTH",
+            "EDUCATION",
+            "LEISURE",
+            "SHOPPING",
+            "SUBSCRIPTIONS",
+            "DELIVERY",
+            "INVESTMENTS",
+            "SALARY",
+            "FREELANCE",
+            "OTHER"
+          ],
+          "description": "Category of the considered item."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["WAITING", "RESISTED", "BOUGHT"],
+          "description": "Cooling-off decision status."
+        },
+        "yearMonth": {
+          "type": "string",
+          "description": "Month key YYYY-MM when the item was logged."
+        },
+        "reason": {
+          "type": "string",
+          "description": "Optional user reflection note."
+        },
+        "decisionScore": {
+          "type": "integer",
+          "description": "Mindful checklist score from 0 to 3."
+        },
+        "unlockAtMillis": {
+          "type": "integer",
+          "description": "Epoch milliseconds when the 48-hour cooling-off wait completes."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Creation timestamp written with FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Last update timestamp written with FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "userId",
+        "title",
+        "price",
+        "category",
+        "status",
+        "yearMonth",
+        "decisionScore",
+        "unlockAtMillis",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "SavingsGoal": {
+      "title": "SavingsGoal",
+      "description": "A personal savings target that the user allocates saved funds toward.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase UID."
+        },
+        "title": {
+          "type": "string",
+          "description": "Goal title."
+        },
+        "targetAmount": {
+          "type": "number",
+          "description": "Goal target amount in BRL."
+        },
+        "currentAmount": {
+          "type": "number",
+          "description": "Current accumulated amount in BRL."
+        },
+        "iconKey": {
+          "type": "string",
+          "enum": ["EMERGENCY", "TRAVEL", "HOME", "EDUCATION", "TECH", "FREEDOM", "OTHER"],
+          "description": "Visual icon identifier for the goal."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Creation timestamp written with FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Last update timestamp written with FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "userId",
+        "title",
+        "targetAmount",
+        "currentAmount",
+        "iconKey",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Per-user financial settings and monthly limits."
+    },
+    "/users/{userId}/transactions/{transactionId}": {
+      "schema": { "$ref": "#/entities/FinancialTransaction" },
+      "description": "User's income and expense entries scoped under the owner document."
+    },
+    "/users/{userId}/wishlist/{itemId}": {
+      "schema": { "$ref": "#/entities/WishlistItem" },
+      "description": "User's 48h cooling-off impulse evaluations and resisted savings."
+    },
+    "/users/{userId}/goals/{goalId}": {
+      "schema": { "$ref": "#/entities/SavingsGoal" },
+      "description": "User's personal savings goals."
+    }
+  }
+}

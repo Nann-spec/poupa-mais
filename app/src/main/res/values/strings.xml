@@ -1,0 +1,88 @@
+<resources>
+    <string name="app_name">PoupaMais</string>
+    <string name="app_tagline">Seu dinheiro organizado, sem complicação</string>
+    <string name="auth_welcome_title">Cuide do seu dinheiro com tranquilidade</string>
+    <string name="auth_welcome_subtitle">Veja para onde vai cada real, controle gastos extras e alcance seus objetivos mês a mês.</string>
+    <string name="auth_google_button">Entrar com Google</string>
+    <string name="auth_signing_in">Conectando com sua conta…</string>
+    <string name="auth_privacy_note">Seus dados ficam protegidos e salvos com segurança apenas na sua conta.</string>
+
+    <string name="nav_home">Início</string>
+    <string name="nav_transactions">Extrato</string>
+    <string name="nav_save">Economizar</string>
+    <string name="nav_reports">Resumo</string>
+
+    <string name="action_add_transaction">Anotar valor</string>
+    <string name="action_save">Salvar</string>
+    <string name="action_cancel">Cancelar</string>
+    <string name="action_delete">Excluir</string>
+    <string name="action_edit">Editar</string>
+    <string name="action_retry">Tentar novamente</string>
+    <string name="action_sign_out">Sair da conta</string>
+    <string name="action_share_report">Compartilhar resumo</string>
+    <string name="action_settings">Configurações e metas</string>
+
+    <string name="home_balance_label">Quanto sobrou no mês</string>
+    <string name="home_income_label">Entradas</string>
+    <string name="home_expense_label">Saídas</string>
+    <string name="home_frivolous_title">Controle de gastos extras</string>
+    <string name="home_rule_503020_title">Divisão ideal do mês (50 · 30 · 20)</string>
+    <string name="home_insights_title">Dicas para o seu mês</string>
+    <string name="home_recent_title">Últimas movimentações</string>
+    <string name="home_see_all">Ver tudo</string>
+    <string name="home_empty_title">Comece seu mês no azul</string>
+    <string name="home_empty_subtitle">Anote sua primeira entrada ou gasto para acompanhar seus limites e ver seu resumo mensal.</string>
+
+    <string name="tx_filter_all">Todos</string>
+    <string name="tx_filter_income">Entradas</string>
+    <string name="tx_filter_expense">Saídas</string>
+    <string name="tx_filter_frivolous">Extras</string>
+    <string name="tx_search_placeholder">Procurar por nome ou anotação…</string>
+    <string name="tx_empty_title">Nenhuma movimentação aqui</string>
+    <string name="tx_empty_subtitle">Anote uma entrada ou gasto deste mês ou troque o filtro acima.</string>
+
+    <string name="save_hero_title">Dinheiro que você salvou</string>
+    <string name="save_impulse_check_title">Vale a pena comprar?</string>
+    <string name="save_impulse_check_subtitle">Veja quantas horas de trabalho essa compra custa antes de passar o cartão.</string>
+    <string name="save_wishlist_title">Pensando melhor (48h)</string>
+    <string name="save_goals_title">Seus objetivos</string>
+    <string name="save_add_goal">Novo objetivo</string>
+    <string name="save_resist_button">Não comprei! Guardar</string>
+    <string name="save_wait_48h_button">Pensar 48h</string>
+
+    <string name="reports_title">Resumo do mês</string>
+    <string name="reports_evolution_title">Como foram seus últimos 6 meses</string>
+    <string name="reports_consciousness_title">Para onde foi seu dinheiro</string>
+    <string name="reports_categories_title">Gastos por categoria</string>
+    <string name="reports_empty_title">Ainda sem dados neste mês</string>
+    <string name="reports_empty_subtitle">Assim que você anotar suas entradas e saídas, os gráficos vão aparecer aqui automaticamente.</string>
+
+    <string name="settings_theme_title">Aparência do aplicativo</string>
+    <string name="settings_theme_subtitle">Escolha o tema claro, escuro ou siga automaticamente o padrão do seu celular.</string>
+
+    <string name="cd_hero_illustration">Ilustração de crescimento financeiro e economia consciente</string>
+    <string name="cd_previous_month">Mês anterior</string>
+    <string name="cd_next_month">Próximo mês</string>
+    <string name="cd_open_settings">Abrir configurações e metas</string>
+    <string name="cd_toggle_theme">Alternar entre tema claro e escuro</string>
+    <string name="cd_add_transaction">Anotar nova entrada ou gasto</string>
+    <string name="cd_share_report">Compartilhar resumo mensal</string>
+
+    <string name="auth_guest_button">Testar sem criar conta</string>
+    <string name="auth_guest_hint">Explore o aplicativo agora mesmo · alguns recursos ficam bloqueados</string>
+    <string name="guest_banner_title">Modo de Teste</string>
+    <string name="guest_link_cta_short">Entrar</string>
+    <string name="guest_unlock_button">Desbloquear com Google</string>
+    <string name="guest_exit_tour">Sair do modo de teste</string>
+
+    <string name="import_statement_action">Ler extrato</string>
+    <string name="import_statement_title">Ler extrato do banco</string>
+    <string name="import_statement_subtitle">Envie um PDF, arquivo do banco ou print da tela para organizar seus gastos automaticamente e revisar antes de salvar.</string>
+    <string name="import_pick_document_title">Arquivo do banco (PDF, CSV ou OFX)</string>
+    <string name="import_pick_document_subtitle">Funciona com extratos do Nubank, Itaú, Inter, Bradesco, Santander, Banco do Brasil e outros.</string>
+    <string name="import_pick_image_title">Print ou foto da tela</string>
+    <string name="import_pick_image_subtitle">Escolha um print nítido da sua galeria — fácil, rápido e sem complicação.</string>
+    <string name="import_privacy_note">Nada é salvo sem sua permissão. Você confere e escolhe exatamente o que quer salvar.</string>
+    <string name="import_review_title">Conferir extrato</string>
+    <string name="import_confirm_button">Salvar selecionados</string>
+</resources>

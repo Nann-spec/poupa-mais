@@ -1,0 +1,281 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Default-deny global safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidYearMonth(ym) {
+      return ym is string && ym.size() == 7 && ym.matches('^[0-9]{4}-(0[1-9]|1[0-2])$');
+    }
+
+    function isValidCategory(cat) {
+      return cat is string && cat.size() <= 32 && cat in [
+        'HOUSING',
+        'FOOD',
+        'TRANSPORT',
+        'HEALTH',
+        'EDUCATION',
+        'LEISURE',
+        'SHOPPING',
+        'SUBSCRIPTIONS',
+        'DELIVERY',
+        'INVESTMENTS',
+        'SALARY',
+        'FREELANCE',
+        'OTHER'
+      ];
+    }
+
+    function isValidUserProfile(data, userId) {
+      return data.userId is string &&
+        data.userId == userId &&
+        data.displayName is string &&
+        data.displayName.size() >= 1 &&
+        data.displayName.size() <= 100 &&
+        data.monthlyIncomeGoal is number &&
+        data.monthlyIncomeGoal >= 0 &&
+        data.monthlyIncomeGoal <= 10000000 &&
+        data.frivolousMonthlyLimit is number &&
+        data.frivolousMonthlyLimit >= 0 &&
+        data.frivolousMonthlyLimit <= 10000000 &&
+        data.monthlySavingsTarget is number &&
+        data.monthlySavingsTarget >= 0 &&
+        data.monthlySavingsTarget <= 10000000 &&
+        data.workHoursPerMonth is int &&
+        data.workHoursPerMonth >= 1 &&
+        data.workHoursPerMonth <= 744 &&
+        data.createdAt is timestamp &&
+        data.createdAt <= request.time &&
+        data.updatedAt is timestamp &&
+        data.updatedAt <= request.time;
+    }
+
+    function isValidTransaction(data, userId) {
+      return data.userId is string &&
+        data.userId == userId &&
+        data.title is string &&
+        data.title.size() >= 1 &&
+        data.title.size() <= 120 &&
+        data.amount is number &&
+        data.amount > 0 &&
+        data.amount <= 10000000 &&
+        data.type is string &&
+        data.type in ['INCOME', 'EXPENSE'] &&
+        isValidCategory(data.category) &&
+        data.necessity is string &&
+        (
+          (data.type == 'INCOME' && data.necessity == 'INCOME') ||
+          (data.type == 'EXPENSE' && data.necessity in ['ESSENTIAL', 'DESIRE', 'FRIVOLOUS'])
+        ) &&
+        isValidYearMonth(data.yearMonth) &&
+        data.dayOfMonth is int &&
+        data.dayOfMonth >= 1 &&
+        data.dayOfMonth <= 31 &&
+        (!('note' in data) || data.note == null || (data.note is string && data.note.size() <= 300)) &&
+        data.createdAt is timestamp &&
+        data.createdAt <= request.time &&
+        data.updatedAt is timestamp &&
+        data.updatedAt <= request.time;
+    }
+
+    function isValidWishlistItem(data, userId) {
+      return data.userId is string &&
+        data.userId == userId &&
+        data.title is string &&
+        data.title.size() >= 1 &&
+        data.title.size() <= 120 &&
+        data.price is number &&
+        data.price > 0 &&
+        data.price <= 10000000 &&
+        isValidCategory(data.category) &&
+        data.status is string &&
+        data.status in ['WAITING', 'RESISTED', 'BOUGHT'] &&
+        isValidYearMonth(data.yearMonth) &&
+        (!('reason' in data) || data.reason == null || (data.reason is string && data.reason.size() <= 300)) &&
+        data.decisionScore is int &&
+        data.decisionScore >= 0 &&
+        data.decisionScore <= 3 &&
+        data.unlockAtMillis is int &&
+        data.unlockAtMillis >= 0 &&
+        data.createdAt is timestamp &&
+        data.createdAt <= request.time &&
+        data.updatedAt is timestamp &&
+        data.updatedAt <= request.time;
+    }
+
+    function isValidSavingsGoal(data, userId) {
+      return data.userId is string &&
+        data.userId == userId &&
+        data.title is string &&
+        data.title.size() >= 1 &&
+        data.title.size() <= 100 &&
+        data.targetAmount is number &&
+        data.targetAmount > 0 &&
+        data.targetAmount <= 100000000 &&
+        data.currentAmount is number &&
+        data.currentAmount >= 0 &&
+        data.currentAmount <= 100000000 &&
+        data.iconKey is string &&
+        data.iconKey in ['EMERGENCY', 'TRAVEL', 'HOME', 'EDUCATION', 'TECH', 'FREEDOM', 'OTHER'] &&
+        data.createdAt is timestamp &&
+        data.createdAt <= request.time &&
+        data.updatedAt is timestamp &&
+        data.updatedAt <= request.time;
+    }
+
+    match /users/{userId} {
+      allow get: if isValidId(userId) && isOwner(userId);
+
+      allow create: if isValidId(userId) &&
+        isOwner(userId) &&
+        incoming().keys().hasAll([
+          'userId', 'displayName', 'monthlyIncomeGoal', 'frivolousMonthlyLimit',
+          'monthlySavingsTarget', 'workHoursPerMonth', 'createdAt', 'updatedAt'
+        ]) &&
+        incoming().keys().hasOnly([
+          'userId', 'displayName', 'monthlyIncomeGoal', 'frivolousMonthlyLimit',
+          'monthlySavingsTarget', 'workHoursPerMonth', 'createdAt', 'updatedAt'
+        ]) &&
+        isValidUserProfile(incoming(), userId);
+
+      allow update: if isValidId(userId) &&
+        isOwner(userId) &&
+        isValidUserProfile(incoming(), userId) &&
+        incoming().userId == existing().userId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'displayName', 'monthlyIncomeGoal', 'frivolousMonthlyLimit',
+          'monthlySavingsTarget', 'workHoursPerMonth', 'updatedAt'
+        ]);
+
+      allow delete: if isValidId(userId) && isOwner(userId);
+
+      match /transactions/{transactionId} {
+        allow get: if isValidId(userId) && isValidId(transactionId) && isOwner(userId);
+        allow list: if isOwner(userId);
+
+        allow create: if isValidId(userId) &&
+          isValidId(transactionId) &&
+          isOwner(userId) &&
+          incoming().keys().hasAll([
+            'userId', 'title', 'amount', 'type', 'category',
+            'necessity', 'yearMonth', 'dayOfMonth', 'createdAt', 'updatedAt'
+          ]) &&
+          incoming().keys().hasOnly([
+            'userId', 'title', 'amount', 'type', 'category',
+            'necessity', 'yearMonth', 'dayOfMonth', 'note', 'createdAt', 'updatedAt'
+          ]) &&
+          isValidTransaction(incoming(), userId);
+
+        allow update: if isValidId(userId) &&
+          isValidId(transactionId) &&
+          isOwner(userId) &&
+          isValidTransaction(incoming(), userId) &&
+          incoming().userId == existing().userId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'title', 'amount', 'type', 'category', 'necessity',
+            'yearMonth', 'dayOfMonth', 'note', 'updatedAt'
+          ]);
+
+        allow delete: if isValidId(userId) && isValidId(transactionId) && isOwner(userId);
+      }
+
+      match /wishlist/{itemId} {
+        allow get: if isValidId(userId) && isValidId(itemId) && isOwner(userId);
+        allow list: if isOwner(userId);
+
+        allow create: if isValidId(userId) &&
+          isValidId(itemId) &&
+          isOwner(userId) &&
+          incoming().keys().hasAll([
+            'userId', 'title', 'price', 'category', 'status',
+            'yearMonth', 'decisionScore', 'unlockAtMillis', 'createdAt', 'updatedAt'
+          ]) &&
+          incoming().keys().hasOnly([
+            'userId', 'title', 'price', 'category', 'status',
+            'yearMonth', 'reason', 'decisionScore', 'unlockAtMillis', 'createdAt', 'updatedAt'
+          ]) &&
+          isValidWishlistItem(incoming(), userId);
+
+        allow update: if isValidId(userId) &&
+          isValidId(itemId) &&
+          isOwner(userId) &&
+          isValidWishlistItem(incoming(), userId) &&
+          incoming().userId == existing().userId &&
+          incoming().createdAt == existing().createdAt &&
+          existing().status == 'WAITING' &&
+          (
+            // Action 1: Resolve waiting item to terminal state (RESISTED or BOUGHT)
+            (
+              incoming().status in ['RESISTED', 'BOUGHT'] &&
+              incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt'])
+            ) ||
+            // Action 2: Edit waiting item details before resolving
+            (
+              incoming().status == 'WAITING' &&
+              incoming().diff(existing()).affectedKeys().hasOnly(['title', 'price', 'category', 'reason', 'updatedAt'])
+            )
+          );
+
+        allow delete: if isValidId(userId) && isValidId(itemId) && isOwner(userId);
+      }
+
+      match /goals/{goalId} {
+        allow get: if isValidId(userId) && isValidId(goalId) && isOwner(userId);
+        allow list: if isOwner(userId);
+
+        allow create: if isValidId(userId) &&
+          isValidId(goalId) &&
+          isOwner(userId) &&
+          incoming().keys().hasAll([
+            'userId', 'title', 'targetAmount', 'currentAmount',
+            'iconKey', 'createdAt', 'updatedAt'
+          ]) &&
+          incoming().keys().hasOnly([
+            'userId', 'title', 'targetAmount', 'currentAmount',
+            'iconKey', 'createdAt', 'updatedAt'
+          ]) &&
+          isValidSavingsGoal(incoming(), userId);
+
+        allow update: if isValidId(userId) &&
+          isValidId(goalId) &&
+          isOwner(userId) &&
+          isValidSavingsGoal(incoming(), userId) &&
+          incoming().userId == existing().userId &&
+          incoming().createdAt == existing().createdAt &&
+          (
+            // Action 1: Contribute/adjust current saved amount
+            incoming().diff(existing()).affectedKeys().hasOnly(['currentAmount', 'updatedAt']) ||
+            // Action 2: Edit goal details
+            incoming().diff(existing()).affectedKeys().hasOnly(['title', 'targetAmount', 'currentAmount', 'iconKey', 'updatedAt'])
+          );
+
+        allow delete: if isValidId(userId) && isValidId(goalId) && isOwner(userId);
+      }
+    }
+  }
+}
